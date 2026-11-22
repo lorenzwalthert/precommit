@@ -23,7 +23,10 @@ knitr::opts_chunk$set(
 
 -   As a check before local commits: This requires installing pre-commit.
 
--   As a CI check with <https://pre-commit.ci>: If you want to enforce passing hooks on pull requests (and auto-fix trivial problems like styling) even if the committer does not have a local installation.
+-   As a CI check in the cloud: If you want to enforce passing hooks on pull requests (and auto-fix trivial problems like styling) even if the committer does not have a local installation. Three options are supported — see `vignette("ci", package = "precommit")` for a full comparison:
+    -   [pre-commit.ci lite](https://github.com/apps/pre-commit-ci-lite) (`ci = "lite"`, default): runs on GitHub Actions, auto-fixes PRs via a GitHub App.
+    -   [pre-commit.ci](https://pre-commit.ci) (`ci = "native"`): a fully managed service by the creator of pre-commit, no workflow files needed.
+    -   [GitHub Actions](https://github.com/features/actions) (`ci = "gha"`): self-contained workflow, no GitHub App required.
 
 ## Goals of the package
 
