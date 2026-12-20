@@ -82,6 +82,13 @@ jobs:
           fi
           git commit -am "Pin hooks rev to ${SHA::7}"
 
+      - name: Record existing PR branch HEAD
+        if: steps.deps.outputs.changed == 'true'
+        id: old_branch
+        run: |
+          sha=$(git ls-remote origin refs/heads/hook-dependencies-update | awk '{print $1}')
+          echo "sha=${sha:-}" >> "$GITHUB_OUTPUT"
+
       - name: Create Pull Request
         if: steps.deps.outputs.changed == 'true'
         id: cpr
@@ -108,8 +115,19 @@ jobs:
         if: steps.deps.outputs.changed == 'true'
         env:
           SHA: ${{ steps.cpr.outputs.pull-request-head-sha }}
+          OLD_BRANCH_SHA: ${{ steps.old_branch.outputs.sha }}
         run: |
           Rscript -e "install.packages('desc')"
           TAG="v$(Rscript -e 'cat(as.character(desc::desc_get_version()))')"
+          git fetch --tags
+          # Only delete the tag if it points to the old HEAD of this workflow's
+          # PR branch, which is the only commit this workflow ever tags.
+          if [ -n "$OLD_BRANCH_SHA" ] && git rev-parse "$TAG" >/dev/null 2>&1; then
+            TAG_SHA=$(git rev-parse "$TAG")
+            if [ "$TAG_SHA" = "$OLD_BRANCH_SHA" ]; then
+              git tag -d "$TAG"
+              git push origin ":refs/tags/$TAG"
+            fi
+          fi
           git tag "$TAG" "$SHA"
           git push origin "$TAG"
