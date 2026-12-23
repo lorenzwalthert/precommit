@@ -59,9 +59,9 @@ repos:
 **Other hook settings**
 
 Apart from specifying the `args` key as described above, there are other
-hooks settings you can specify, e.g. file exclusion. If you don't, they
-are inherited from the default repository's configuration (i.e. the
-`.pre-commit-hooks.yaml` file in
+hooks settings you can specify, e.g. file exclusion (`exclude:`) or file
+matching (`files:`). If you don't, they are inherited from the default
+repository's configuration (i.e. the `.pre-commit-hooks.yaml` file in
 <https://github.com/lorenzwalthert/precommit>). See the [pre-commit
 documentation](https://pre-commit.com/#pre-commit-configyaml---hooks),
 for the available settings.
@@ -294,12 +294,16 @@ dependencies explicitly such that `renv::install()` understands it.
 ```         
 id: roxygenize
 args: [--root=<R package root>]
+files: '^<R package root>/(R|man)/'
 ```
 
 -   Argument `root` specifies the directory in the git repo that
     contains the R package. Defaults to `.` since for most R package git
-    repos, the git and R package root coincide. Added in version
-    0.3.3.00000.
+    repos, the git and R package root coincide. Because the default
+    `files:` regex in `.pre-commit-hooks.yaml` is `'^(R|man)/'`, you
+    must also override `files:` to match files inside `<R package root>`
+    when setting `--root` (do not set `pass_filenames: false`, as the
+    hook requires file paths). Added in version 0.3.3.00000.
 -   The argument `--no-warn-cache` is deprecated and will be removed in
     a future release. Please remove it from your
     `.pre-commit-config.yaml`.
@@ -317,7 +321,8 @@ your DESCRIPTION file. Note that `README.Rmd` is never checked.
 
 ```         
   id: deps-in-desc
-  args: [--allow_private_imports, -root=<R package root>]
+  args: [--allow_private_imports, --root=<R package root>]
+  files: '^<R package root>/.*(\.[rR]profile|\.R|\.Rmd|\.Rnw|\.r|\.rmd|\.rnw)$'
 ```
 
 -   Flag `allow_private_imports` lets the user specify that private
@@ -329,8 +334,12 @@ your DESCRIPTION file. Note that `README.Rmd` is never checked.
 
 -   Argument `root` specifies the directory in the git repo that
     contains the R package. Defaults to `.` since for most R package git
-    repos, the git and R package root coincide. Added in version
-    0.3.2.9000.
+    repos, the git and R package root coincide. The default `files:`
+    regex in `.pre-commit-hooks.yaml` already matches R, Rmd, Rnw, and
+    Rprofile files in subdirectories, so overriding `files:` is only
+    needed to restrict checks to `<R package root>` (keep the R file
+    extension filter rather than pointing `files:` to `DESCRIPTION`).
+    Added in version 0.3.2.9000.
 
 This hook does not modify the file `DESCRIPTION` because the user should
 decide for each package if it should go to `Imports:` or `Suggests:`,
@@ -350,12 +359,16 @@ This hook does modify the file `DESCRIPTION`.
 ```         
 id: use-tidy-description
 args: [--root=<R package root>]
+files: '^<R package root>/DESCRIPTION$'
 ```
 
 -   Argument `root` specifies the directory in the git repo that
     contains the R package. Defaults to `.` since for most R package git
-    repos, the git and R package root coincide. Added in version
-    0.3.3.00000.
+    repos, the git and R package root coincide. Because the default
+    `files:` regex in `.pre-commit-hooks.yaml` is `'^DESCRIPTION$'`,
+    you must also override `files:` to match
+    `<R package root>/DESCRIPTION` when setting `--root`. Added in
+    version 0.3.3.00000.
 
 ## `lintr`
 
@@ -411,11 +424,15 @@ order to keep `codemeta.json` in sync with `DESCRIPTION`.
 ```         
 id: codemeta-description-updated
 args: [--root=<R package root>]
+files: '^<R package root>/DESCRIPTION$'
 ```
 
 -   Argument `root` specifies the directory in the git repo that
     contains the R package. Defaults to `.` since for most R package git
-    repos, the git and R package root coincide.
+    repos, the git and R package root coincide. Because the default
+    `files:` regex in `.pre-commit-hooks.yaml` is `'^DESCRIPTION$'`,
+    you must also override `files:` to match
+    `<R package root>/DESCRIPTION` when setting `--root`.
 
 This hook does not modify any file. Added in version 0.3.3.00000.
 

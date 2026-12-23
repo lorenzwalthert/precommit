@@ -38,6 +38,24 @@ if (!on_cran()) {
       files
     }
   )
+  # with outdated Rd present in correct root and git initialized at repo root
+  run_test("roxygenize",
+    file_name = c("rpkg/man/flie.Rd" = "flie.Rd"),
+    suffix = "",
+    std_err = NA,
+    cmd_args = "--root=rpkg",
+    std_out = empty_on_cran("Writing NAMESPACE"),
+    artifacts = c(
+      "rpkg/DESCRIPTION" = test_path("in/DESCRIPTION-no-deps.dcf"),
+      "rpkg/R/roxygenize.R" = test_path("in/roxygenize.R")
+    ),
+    file_transformer = function(files) {
+      git_init()
+      git2r::add(path = files)
+      git2r::add(path = fs::path(fs::path_dir(fs::path_dir(files[1])), "R"))
+      files
+    }
+  )
   # without Rd present
   run_test("roxygenize",
     file_name = c("rpkg1/R/roxygenize.R" = "roxygenize.R"),
